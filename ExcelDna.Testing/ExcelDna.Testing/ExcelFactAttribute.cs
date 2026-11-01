@@ -1,11 +1,11 @@
 ﻿using System;
-using Xunit.Sdk;
 using ExcelDna.Testing;
+using Xunit.v3;
 
 namespace Xunit
 {
     [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
-    [XunitTestCaseDiscoverer("ExcelDna.Testing." + nameof(ExcelFactDiscoverer), "ExcelDna.Testing")]
+    [XunitTestCaseDiscoverer(typeof(ExcelFactDiscoverer))]
     public class ExcelFactAttribute : FactAttribute, ITestSettings
     {
         /// <inheritdoc />
