@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit.Internal;
@@ -8,7 +9,7 @@ using Xunit.v3;
 namespace ExcelDna.Testing
 {
     [Newtonsoft.Json.JsonConverter(typeof(Remote.ExcelTestCaseConverter))]
-    public class ExcelTestCase : XunitTestCase
+    public class ExcelTestCase : XunitTestCase, ISelfExecutingXunitTestCase
     {
         [Obsolete("Called by the de-serializer; should only be called by deriving classes for de-serialization purposes")]
         public ExcelTestCase()
@@ -16,8 +17,24 @@ namespace ExcelDna.Testing
         }
 
 #pragma warning disable CS0618
-        public ExcelTestCase(ExcelTestSettings testSettings, TestMethodDisplay defaultMethodDisplay, ITestMethod testMethod, object[] testMethodArguments = null)
-            : base(defaultMethodDisplay, testMethod, testMethodArguments)
+        public ExcelTestCase(ExcelTestSettings testSettings,
+            IXunitTestMethod testMethod,
+            string testCaseDisplayName,
+            string uniqueID,
+            bool @explicit,
+            Type[]? skipExceptions = null,
+            string? skipReason = null,
+            Type? skipType = null,
+            string? skipUnless = null,
+            string? skipWhen = null,
+            Dictionary<string, HashSet<string>>? traits = null,
+            object?[]? testMethodArguments = null,
+            string? sourceFilePath = null,
+            int? sourceLineNumber = null,
+            int? timeout = null)
+            : base(testMethod, testCaseDisplayName, uniqueID, @explicit, skipExceptions, skipReason,
+               skipType, skipUnless, skipWhen, traits, testMethodArguments, sourceFilePath,
+               sourceLineNumber, timeout)
         {
             this.testSettings = testSettings;
         }
@@ -25,8 +42,10 @@ namespace ExcelDna.Testing
 
         public ExcelTestSettings Settings => testSettings;
 
-        public override Task<RunSummary> RunAsync(IMessageSink diagnosticMessageSink, IMessageBus messageBus, object[] constructorArguments, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource)
-    => new ExcelTestCaseRunner(this, DisplayName, SkipReason, constructorArguments, TestMethodArguments, messageBus, aggregator, cancellationTokenSource).RunAsync();
+        public ValueTask<RunSummary> Run(ExplicitOption explicitOption, IMessageBus messageBus, object[] constructorArguments, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource, ParallelMode parallelMode, ExecutionScheduler scheduler, FixtureMappingManager methodFixtureMappings)
+        {
+            return new ExcelTestCaseRunner(this, TestCaseDisplayName, SkipReason, constructorArguments, TestMethodArguments, messageBus, aggregator, cancellationTokenSource).RunAsync();
+        }
 
         public override void Serialize(IXunitSerializationInfo info)
         {
