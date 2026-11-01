@@ -44,7 +44,7 @@ namespace ExcelDna.Testing.Remote
         }
 #pragma warning restore CS1998
 
-        private bool SendBusMessage(Xunit.Abstractions.IMessageSinkMessage message)
+        private bool SendBusMessage(IMessageSinkMessage message)
         {
             if (BusMessage == null)
                 return false;

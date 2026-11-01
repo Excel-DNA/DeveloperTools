@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Xunit.Abstractions;
+using Xunit.Sdk;
 
 namespace ExcelDna.Testing.Remote
 {

@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using System;
+using Xunit.Sdk;
 
 namespace ExcelDna.Testing.Remote
 {
@@ -42,7 +43,7 @@ namespace ExcelDna.Testing.Remote
 
         public override bool CanConvert(Type objectType)
         {
-            return objectType == typeof(Xunit.Abstractions.ITestCase) || objectType == typeof(Xunit.Sdk.IXunitTestCase);
+            return objectType == typeof(ITestCase) || objectType == typeof(Xunit.Sdk.IXunitTestCase);
         }
     }
 
@@ -65,7 +66,7 @@ namespace ExcelDna.Testing.Remote
 
         public override bool CanConvert(Type objectType)
         {
-            return objectType == typeof(Xunit.Abstractions.IAssemblyInfo) || objectType == typeof(Xunit.Sdk.ReflectionAssemblyInfo);
+            return objectType == typeof(IAssemblyInfo) || objectType == typeof(Xunit.Sdk.ReflectionAssemblyInfo);
         }
     }
 
@@ -88,7 +89,7 @@ namespace ExcelDna.Testing.Remote
 
         public override bool CanConvert(Type objectType)
         {
-            return objectType == typeof(Xunit.Sdk.ReflectionTypeInfo) || objectType == typeof(Xunit.Abstractions.ITypeInfo);
+            return objectType == typeof(Xunit.Sdk.ReflectionTypeInfo) || objectType == typeof(ITypeInfo);
         }
     }
 }

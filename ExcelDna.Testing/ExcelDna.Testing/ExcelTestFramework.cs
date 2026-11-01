@@ -1,9 +1,7 @@
 ﻿using System.Reflection;
-using Xunit.Abstractions;
 using Xunit.Sdk;
 using ExcelDna.Testing;
-
-
+using Xunit.v3;
 
 namespace Xunit
 {
