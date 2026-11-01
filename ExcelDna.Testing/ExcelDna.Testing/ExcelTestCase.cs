@@ -16,8 +16,8 @@ namespace ExcelDna.Testing
         }
 
 #pragma warning disable CS0618
-        public ExcelTestCase(ExcelTestSettings testSettings, IMessageSink diagnosticMessageSink, TestMethodDisplay defaultMethodDisplay, ITestMethod testMethod, object[] testMethodArguments = null)
-            : base(diagnosticMessageSink, defaultMethodDisplay, testMethod, testMethodArguments)
+        public ExcelTestCase(ExcelTestSettings testSettings, TestMethodDisplay defaultMethodDisplay, ITestMethod testMethod, object[] testMethodArguments = null)
+            : base(defaultMethodDisplay, testMethod, testMethodArguments)
         {
             this.testSettings = testSettings;
         }
