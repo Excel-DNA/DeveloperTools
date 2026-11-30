@@ -13,7 +13,7 @@
 		<PackageReference Include="Microsoft.VisualStudio.OLE.Interop" Version="17.1.32210.191" />
 		<PackageReference Include="envdte" Version="17.1.32210.191" />
         <PackageReference Include="StreamJsonRpc" Version="2.10.44" />
-		<PackageReference Include="xunit.v3.extensibility.core" Version="4.0.2" />
+		<PackageReference Include="xunit.v3.extensibility.core" Version="4.0.3" />
 	</ItemGroup>
 
 </Project>
