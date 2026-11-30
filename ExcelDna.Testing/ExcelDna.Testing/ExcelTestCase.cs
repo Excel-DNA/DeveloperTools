@@ -42,12 +42,26 @@ namespace ExcelDna.Testing
 
         public ExcelTestSettings Settings => testSettings;
 
-        public ValueTask<RunSummary> Run(ExplicitOption explicitOption, IMessageBus messageBus, object[] constructorArguments, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource, ParallelMode parallelMode, ExecutionScheduler scheduler, FixtureMappingManager methodFixtureMappings)
+        public async ValueTask<RunSummary> Run(ExplicitOption explicitOption, IMessageBus messageBus, object[] constructorArguments, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource, ParallelMode parallelMode, ExecutionScheduler scheduler, FixtureMappingManager methodFixtureMappings)
         {
-            return new ExcelTestCaseRunner(this, TestCaseDisplayName, SkipReason, constructorArguments, TestMethodArguments, messageBus, aggregator, cancellationTokenSource).RunAsync();
+            var tests = await aggregator.RunAsync(CreateTests, Array.Empty<IXunitTest>());
+            return await new ExcelTestCaseRunner().Run(
+                this,
+                tests,
+                messageBus,
+                aggregator,
+                cancellationTokenSource,
+                parallelMode,
+                scheduler,
+                TestCaseDisplayName,
+                SkipReason,
+                explicitOption,
+                constructorArguments,
+                methodFixtureMappings
+            );
         }
 
-        public override void Serialize(IXunitSerializationInfo info)
+        protected override void Serialize(IXunitSerializationInfo info)
         {
             base.Serialize(info);
             info.AddValue(nameof(testSettings.OutOfProcess), testSettings.OutOfProcess);
@@ -55,7 +69,7 @@ namespace ExcelDna.Testing
             info.AddValue(nameof(testSettings.AddIn), testSettings.AddIn);
         }
 
-        public override void Deserialize(IXunitSerializationInfo info)
+        protected override void Deserialize(IXunitSerializationInfo info)
         {
             base.Deserialize(info);
             testSettings = new ExcelTestSettings(

@@ -12,32 +12,27 @@ namespace ExcelDna.Testing
 {
     internal class ExcelTestRunner : XunitTestRunner
     {
-        public ExcelTestRunner(ITest test, IMessageBus messageBus, Type testClass, object[] constructorArguments, MethodInfo testMethod, object[] testMethodArguments, string skipReason, IReadOnlyList<BeforeAfterTestAttribute> beforeAfterAttributes, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource)
-            : base(test, messageBus, testClass, constructorArguments, testMethod, testMethodArguments, skipReason, beforeAfterAttributes, aggregator, cancellationTokenSource)
+        public ExcelTestRunner()
         {
         }
 
-        protected new ExcelTestCase TestCase => (ExcelTestCase)base.TestCase;
-
-        protected override Task<decimal> InvokeTestMethodAsync(ExceptionAggregator aggregator)
+        protected override async ValueTask<TimeSpan> InvokeTest(XunitTestRunnerContext ctxt, object? testClassInstance)
         {
-            var result = !TestCase.Settings.OutOfProcess
-               ? InvokeOnUIThreadAsync(aggregator)
-               : InvokeAsync(aggregator);
-
+            ExcelTestCase testCase = testClassInstance as ExcelTestCase;
+            var result = await (!testCase.Settings.OutOfProcess ? InvokeOnUIThreadAsync(ctxt, testCase) : InvokeAsync(ctxt, testCase));
             return result;
         }
 
 #pragma warning disable VSTHRD101
-        private Task<decimal> InvokeOnUIThreadAsync(ExceptionAggregator aggregator)
+        private ValueTask<TimeSpan> InvokeOnUIThreadAsync(XunitTestRunnerContext ctxt, ExcelTestCase testCase)
         {
-            var tcs = new TaskCompletionSource<decimal>();
+            var tcs = new TaskCompletionSource<TimeSpan>();
 
             ExcelAction a = async delegate
             {
                 try
                 {
-                    var result = await InvokeAsync(aggregator);
+                    var result = await InvokeAsync(ctxt, testCase);
                     tcs.SetResult(result);
                 }
                 catch (Exception e)
@@ -47,28 +42,28 @@ namespace ExcelDna.Testing
             };
             ExcelDna.Integration.ExcelAsyncUtil.QueueAsMacro(a);
 
-            return tcs.Task;
+            return new ValueTask<TimeSpan>(tcs.Task);
         }
 #pragma warning restore VSTHRD101
 
-        private Task<decimal> InvokeAsync(ExceptionAggregator aggregator)
+        private ValueTask<TimeSpan> InvokeAsync(XunitTestRunnerContext ctxt, ExcelTestCase testCase)
         {
-            if (TestCase.Settings.Workbook != null)
+            if (testCase.Settings.Workbook != null)
             {
-                if (TestCase.Settings.Workbook.Length == 0)
+                if (testCase.Settings.Workbook.Length == 0)
                 {
                     Util.Workbook = Util.Application.Workbooks.Add();
                 }
                 else
                 {
-                    string workbookPath = Path.Combine(Util.TestAssemblyDirectory, TestCase.Settings.Workbook);
+                    string workbookPath = Path.Combine(Util.TestAssemblyDirectory, testCase.Settings.Workbook);
                     Util.Workbook = Util.Application.Workbooks.Open(workbookPath, 0, true, 5, "", "", true, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "\t", false, false, 0, true, 1, 0);
                 }
             }
 
             try
             {
-                return new XunitTestInvoker(Test, MessageBus, TestClass, ConstructorArguments, TestMethod, TestMethodArguments, BeforeAfterAttributes, aggregator, CancellationTokenSource).RunAsync();
+                return base.InvokeTest(ctxt, testCase);
             }
             finally
             {
