@@ -80,14 +80,12 @@ namespace ExcelDna.Testing
 
         public string SerializeToString()
         {
-            var triple = new XunitSerializationTriple(nameof(ExcelTestCase), this, GetType());
-            return XunitSerializationInfo.SerializeTriple(triple);
+            return SerializationHelper.Instance.Serialize(this);
         }
 
         public static ExcelTestCase DeserializeFromString(string value)
         {
-            var triple = XunitSerializationInfo.DeserializeTriple(value);
-            return (ExcelTestCase)triple.Value;
+            return SerializationHelper.Instance.Deserialize(value) as ExcelTestCase;
         }
 
         private ExcelTestSettings testSettings;
