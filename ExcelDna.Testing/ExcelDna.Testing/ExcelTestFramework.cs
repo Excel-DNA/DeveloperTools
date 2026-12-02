@@ -7,13 +7,9 @@ namespace Xunit
 {
     internal class ExcelTestFramework : XunitTestFramework
     {
-        public ExcelTestFramework(IMessageSink messageSink) : base(messageSink)
+        protected override ITestFrameworkExecutor CreateExecutor(Assembly assembly)
         {
-        }
-
-        protected override ITestFrameworkExecutor CreateExecutor(AssemblyName assemblyName)
-        {
-            return new ExcelTestFrameworkExecutor(assemblyName, SourceInformationProvider, DiagnosticMessageSink);
+            return new ExcelTestFrameworkExecutor(new XunitTestAssembly(assembly, configFilePath: null));
         }
     }
 }

@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using Xunit.Sdk;
 using Xunit.v3;
 
@@ -7,24 +9,19 @@ namespace ExcelDna.Testing
 {
     internal class ExcelTestFrameworkExecutor : XunitTestFrameworkExecutor
     {
-        public ExcelTestFrameworkExecutor(AssemblyName assemblyName, ISourceInformationProvider sourceInformationProvider, IMessageSink diagnosticMessageSink)
-            : base(assemblyName, sourceInformationProvider, diagnosticMessageSink)
+        public ExcelTestFrameworkExecutor(IXunitTestAssembly testAssembly)
+            : base(testAssembly)
         {
         }
 
 #pragma warning disable VSTHRD100
-        protected override async void RunTestCases(IEnumerable<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions)
-        {
-            try
-            {
-                using (var assemblyRunner = new ExcelTestAssemblyRunner(TestAssembly, testCases, DiagnosticMessageSink, executionMessageSink, executionOptions))
-                    await assemblyRunner.RunAsync();
-            }
-            catch
-            {
-            }
-        }
+        public override async ValueTask RunTestCases(IReadOnlyCollection<IXunitTestCase> testCases,
+        IMessageSink executionMessageSink,
+        ITestFrameworkExecutionOptions executionOptions,
+        CancellationToken cancellationToken) =>
+            await assemblyRunner.Run(TestAssembly, testCases, executionMessageSink, executionOptions, cancellationToken);
 #pragma warning restore VSTHRD100
 
+        private ExcelTestAssemblyRunner assemblyRunner = new();
     }
 }
