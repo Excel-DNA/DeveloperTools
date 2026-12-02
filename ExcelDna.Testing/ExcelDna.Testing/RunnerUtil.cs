@@ -9,11 +9,11 @@ namespace ExcelDna.Testing
     {
         public static string TestAssemblyDirectory(ITestAssembly testAssembly, IEnumerable<ExcelTestCase> testCases)
         {
-            string result = Path.GetDirectoryName(testAssembly.Assembly.AssemblyPath);
+            string result = Path.GetDirectoryName(testAssembly.AssemblyPath);
             if (string.IsNullOrEmpty(result))
             {
                 ExcelTestCase test = testCases?.FirstOrDefault();
-                result = Path.GetDirectoryName((test?.Method as Xunit.Sdk.ReflectionMethodInfo)?.MethodInfo?.DeclaringType?.Assembly?.Location);
+                result = Path.GetDirectoryName(test.TestMethod.TestClass.Class.Assembly.Location);
                 if (result == null)
                     result = "";
             }
