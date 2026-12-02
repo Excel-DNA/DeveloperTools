@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Xunit.Sdk;
 using System.Runtime.InteropServices;
-
+/*
 namespace ExcelDna.Testing.Remote
 {
     public interface IRemoteExcel
@@ -58,3 +58,4 @@ namespace ExcelDna.Testing.Remote
         static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
     }
 }
+*/

@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit.Sdk;
 using Xunit.v3;
-
+/*
 namespace ExcelDna.Testing
 {
     public sealed class RemoteTestAssemblyRunner : IDisposable
@@ -60,3 +60,4 @@ namespace ExcelDna.Testing
         }
     }
 }
+*/

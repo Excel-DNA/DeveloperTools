@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-
+/*
 namespace ExcelDna.Testing.Remote
 {
     public class PlainMethodInfo : IMethodInfo
@@ -48,3 +48,4 @@ namespace ExcelDna.Testing.Remote
         }
     }
 }
+*/

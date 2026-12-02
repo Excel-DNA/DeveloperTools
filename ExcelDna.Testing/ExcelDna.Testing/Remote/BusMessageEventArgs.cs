@@ -1,7 +1,7 @@
 ﻿using System;
 using Xunit.Sdk;
 using Xunit.v3;
-
+/*
 namespace ExcelDna.Testing.Remote
 {
     public class BusMessageEventArgs : EventArgs
@@ -58,3 +58,4 @@ namespace ExcelDna.Testing.Remote
         private static string testFailed = "Xunit.Sdk.TestFailed, " + typeof(Xunit.Sdk.TestFailed).Assembly.GetName().Name;
     }
 }
+*/

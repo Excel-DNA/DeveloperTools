@@ -8,7 +8,7 @@ using Xunit.v3;
 
 namespace ExcelDna.Testing
 {
-    [Newtonsoft.Json.JsonConverter(typeof(Remote.ExcelTestCaseConverter))]
+    //[Newtonsoft.Json.JsonConverter(typeof(Remote.ExcelTestCaseConverter))]
     public class ExcelTestCase : XunitTestCase, ISelfExecutingXunitTestCase
     {
         [Obsolete("Called by the de-serializer; should only be called by deriving classes for de-serialization purposes")]

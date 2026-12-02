@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using Xunit.Sdk;
-
+/*
 namespace ExcelDna.Testing.Remote
 {
     internal class TestFrameworkOptions : ITestFrameworkExecutionOptions
@@ -27,3 +27,4 @@ namespace ExcelDna.Testing.Remote
         }
     }
 }
+*/
