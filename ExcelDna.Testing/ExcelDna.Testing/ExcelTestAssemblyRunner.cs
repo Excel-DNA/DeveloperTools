@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit.Sdk;
 using Xunit.v3;
@@ -11,6 +12,20 @@ namespace ExcelDna.Testing
     internal class ExcelTestAssemblyRunner : XunitTestAssemblyRunnerBase<ExcelTestAssemblyRunnerContext, IXunitTestAssembly, IXunitTestCollection, IXunitTestCase>
     {
         private readonly ExcelRunner excelRunner = new ExcelRunner();
+
+        public async ValueTask<RunSummary> Run(IXunitTestAssembly testAssembly, IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions, CancellationToken cancellationToken)
+        {
+            await using var ctxt = new ExcelTestAssemblyRunnerContext(
+                testAssembly,
+                testCases,
+                executionMessageSink,
+                executionOptions,
+                cancellationToken
+            );
+            await ctxt.InitializeAsync();
+
+            return await Run(ctxt);
+        }
 
         protected override async ValueTask<RunSummary> RunTestCollections(ExcelTestAssemblyRunnerContext ctxt, Exception? exception)
         {
