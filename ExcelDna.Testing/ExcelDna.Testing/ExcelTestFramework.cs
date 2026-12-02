@@ -5,7 +5,7 @@ using Xunit.v3;
 
 namespace Xunit
 {
-    internal class ExcelTestFramework : XunitTestFramework
+    public class ExcelTestFramework : XunitTestFramework
     {
         protected override ITestFrameworkExecutor CreateExecutor(Assembly assembly)
         {

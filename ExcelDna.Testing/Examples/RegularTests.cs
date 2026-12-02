@@ -1,6 +1,6 @@
 ﻿using Xunit;
 
-[assembly: Xunit.TestFramework("Xunit.ExcelTestFramework", "ExcelDna.Testing")]
+[assembly: Xunit.TestFramework(typeof(Xunit.ExcelTestFramework))]
 
 namespace Examples
 {
