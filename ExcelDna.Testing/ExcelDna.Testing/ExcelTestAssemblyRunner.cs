@@ -1,65 +1,47 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.IO.Pipes;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Threading;
 using System.Threading.Tasks;
 using Xunit.Sdk;
 using Xunit.v3;
 
 namespace ExcelDna.Testing
 {
-    internal class ExcelTestAssemblyRunner : XunitTestAssemblyRunner
+    internal class ExcelTestAssemblyRunner : XunitTestAssemblyRunnerBase<ExcelTestAssemblyRunnerContext, IXunitTestAssembly, IXunitTestCollection, IXunitTestCase>
     {
-        private readonly ITestAssembly testAssembly;
-        private readonly IMessageSink diagnosticMessageSink;
-        private readonly IMessageSink executionMessageSink;
-        private readonly ITestFrameworkExecutionOptions executionOptions;
-        private readonly ExcelRunner excelRunner;
+        private readonly ExcelRunner excelRunner = new ExcelRunner();
 
-        public ExcelTestAssemblyRunner(ITestAssembly testAssembly, IEnumerable<IXunitTestCase> testCases, IMessageSink diagnosticMessageSink, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions)
-            : base(testAssembly, testCases, diagnosticMessageSink, executionMessageSink, executionOptions)
+        protected override async ValueTask<RunSummary> RunTestCollections(ExcelTestAssemblyRunnerContext ctxt, Exception? exception)
         {
-            this.testAssembly = testAssembly;
-            this.diagnosticMessageSink = diagnosticMessageSink;
-            this.executionMessageSink = executionMessageSink;
-            this.executionOptions = executionOptions;
-            excelRunner = new ExcelRunner();
-        }
+            IEnumerable<IXunitTestCase> localTestCases = ctxt.TestCases.Except(ctxt.TestCases.OfType<ExcelTestCase>());
+            IEnumerable<ExcelTestCase> excelInProcessTestCases = ctxt.TestCases.OfType<ExcelTestCase>().Where(i => !i.Settings.OutOfProcess);
+            IEnumerable<ExcelTestCase> excelOutOfProcessTestCases = ctxt.TestCases.OfType<ExcelTestCase>().Where(i => i.Settings.OutOfProcess);
 
-        protected override async Task<RunSummary> RunTestCollectionsAsync(IMessageBus messageBus, CancellationTokenSource cancellationTokenSource)
-        {
-            IEnumerable<IXunitTestCase> localTestCases = TestCases.Except(TestCases.OfType<ExcelTestCase>());
-            IEnumerable<ExcelTestCase> excelInProcessTestCases = TestCases.OfType<ExcelTestCase>().Where(i => !i.Settings.OutOfProcess);
-            IEnumerable<ExcelTestCase> excelOutOfProcessTestCases = TestCases.OfType<ExcelTestCase>().Where(i => i.Settings.OutOfProcess);
-
-            var result = await LocalRunTestCasesAsync(localTestCases, messageBus, cancellationTokenSource);
+            var result = await LocalRunTestCasesAsync(localTestCases, ctxt, exception);
             if (excelOutOfProcessTestCases.Count() > 0)
-                result.Aggregate(await COMRunTestCasesAsync(excelOutOfProcessTestCases, messageBus, cancellationTokenSource));
+                result.Aggregate(await COMRunTestCasesAsync(excelOutOfProcessTestCases, ctxt, exception));
             if (excelInProcessTestCases.Count() > 0)
-                result.Aggregate(await RemoteRunTestCasesAsync(excelInProcessTestCases, messageBus, cancellationTokenSource));
+                result.Aggregate(await RemoteRunTestCasesAsync(excelInProcessTestCases, ctxt, exception));
 
             CleanupReferences();
 
             return result;
         }
 
-        private async Task<RunSummary> LocalRunTestCasesAsync(IEnumerable<IXunitTestCase> testCases, IMessageBus messageBus, CancellationTokenSource cancellationTokenSource)
+        private async ValueTask<RunSummary> LocalRunTestCasesAsync(IEnumerable<IXunitTestCase> testCases, ExcelTestAssemblyRunnerContext ctxt, Exception? exception)
         {
-            var allTestCases = TestCases;
-            TestCases = testCases;
-            var result = await base.RunTestCollectionsAsync(messageBus, cancellationTokenSource);
-            TestCases = allTestCases;
+            var allTestCases = ctxt.TestCases;
+            ctxt.UpdateTestCases(testCases.ToArray());
+            var result = await base.RunTestCollections(ctxt, exception);
+            ctxt.UpdateTestCases(allTestCases);
             return result;
         }
 
-        private async Task<RunSummary> RemoteRunTestCasesAsync(IEnumerable<ExcelTestCase> testCases, IMessageBus messageBus, CancellationTokenSource cancellationTokenSource)
+        private async Task<RunSummary> RemoteRunTestCasesAsync(IEnumerable<ExcelTestCase> testCases, ExcelTestAssemblyRunnerContext ctxt, Exception? exception)
         {
             RunSummary result = new RunSummary();
+            /*
             try
             {
                 ExcelStartupEvent.Create();
@@ -114,16 +96,16 @@ namespace ExcelDna.Testing
             {
                 System.Windows.Forms.MessageBox.Show(e.ToString());
             }
-
+            */
             return result;
         }
 
-        private async Task<RunSummary> COMRunTestCasesAsync(IEnumerable<ExcelTestCase> testCases, IMessageBus messageBus, CancellationTokenSource cancellationTokenSource)
+        private async Task<RunSummary> COMRunTestCasesAsync(IEnumerable<ExcelTestCase> testCases, ExcelTestAssemblyRunnerContext ctxt, Exception? exception)
         {
             try
             {
                 Util.Application = new Microsoft.Office.Interop.Excel.Application();
-                Util.TestAssemblyDirectory = RunnerUtil.TestAssemblyDirectory(testAssembly, testCases);
+                Util.TestAssemblyDirectory = RunnerUtil.TestAssemblyDirectory(ctxt.TestAssembly, testCases);
                 Bitness bitness = Marshal.SizeOf(Util.Application.HinstancePtr) == 8 ? Bitness.Bit64 : Bitness.Bit32;
                 foreach (string addin in GetAddins(testCases))
                     Util.Application.RegisterXLL(ExcelRunner.GetXllPath(Util.TestAssemblyDirectory, addin, bitness));
@@ -134,10 +116,10 @@ namespace ExcelDna.Testing
                 return new RunSummary();
             }
 
-            TestCases = testCases;
             try
             {
-                return await base.RunTestCollectionsAsync(messageBus, cancellationTokenSource);
+                ctxt.UpdateTestCases(testCases.ToArray());
+                return await base.RunTestCollections(ctxt, exception);
             }
             finally
             {
