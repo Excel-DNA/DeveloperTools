@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net472;net6.0-windows</TargetFrameworks>
+		<TargetFrameworks>net472;net8.0-windows</TargetFrameworks>
 		<UseWindowsForms>true</UseWindowsForms>
 		<UseWPF>true</UseWPF>
 		<OutputType>Exe</OutputType>
@@ -17,7 +17,7 @@
 		</PackageReference>
 	</ItemGroup>
 
-	<ItemGroup Condition=" '$(TargetFramework)' == 'net6.0-windows' ">
+	<ItemGroup Condition=" '$(TargetFramework)' == 'net8.0-windows' ">
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.11.0" />
 	</ItemGroup>
 
@@ -36,7 +36,7 @@
 	</ItemGroup>
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
-	  <Exec Command="if $(TargetFramework)==net472 copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net472\publish\ExcelAgent-AddIn64-packed.xll&quot; &quot;$(TargetDir)ExcelAgent64.xll&quot;&#xD;&#xA;if $(TargetFramework)==net472 copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net472\publish\ExcelAgent-AddIn-packed.xll&quot; &quot;$(TargetDir)ExcelAgent.xll&quot;&#xD;&#xA;if $(TargetFramework)==net6.0-windows copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net6.0-windows\publish\ExcelAgent-AddIn64-packed.xll&quot; &quot;$(TargetDir)ExcelAgent64.xll&quot;&#xD;&#xA;if $(TargetFramework)==net6.0-windows copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net6.0-windows\publish\ExcelAgent-AddIn-packed.xll&quot; &quot;$(TargetDir)ExcelAgent.xll&quot;" />
+	  <Exec Command="if $(TargetFramework)==net472 copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net472\publish\ExcelAgent-AddIn64-packed.xll&quot; &quot;$(TargetDir)ExcelAgent64.xll&quot;&#xD;&#xA;if $(TargetFramework)==net472 copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net472\publish\ExcelAgent-AddIn-packed.xll&quot; &quot;$(TargetDir)ExcelAgent.xll&quot;&#xD;&#xA;if $(TargetFramework)==net8.0-windows copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net8.0-windows\publish\ExcelAgent-AddIn64-packed.xll&quot; &quot;$(TargetDir)ExcelAgent64.xll&quot;&#xD;&#xA;if $(TargetFramework)==net8.0-windows copy /y &quot;$(SolutionDir)ExcelAgent\bin\$(ConfigurationName)\net8.0-windows\publish\ExcelAgent-AddIn-packed.xll&quot; &quot;$(TargetDir)ExcelAgent.xll&quot;" />
 	</Target>
 
 </Project>
