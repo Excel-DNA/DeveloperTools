@@ -29,8 +29,8 @@ namespace ExcelAgent
             {
                 var stream = new NamedPipeServerStream("ExcelDna.Testing", PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
                 await stream.WaitForConnectionAsync();
-                var jsonRpc = StreamJsonRpc.JsonRpc.Attach(stream, new ExcelDna.Testing.Remote.RemoteExcel());
-                await jsonRpc.Completion;
+                //var jsonRpc = StreamJsonRpc.JsonRpc.Attach(stream, new ExcelDna.Testing.Remote.RemoteExcel());
+                //await jsonRpc.Completion;
             }
             catch
             {
