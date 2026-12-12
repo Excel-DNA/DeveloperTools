@@ -11,10 +11,6 @@ namespace ExcelDna.Testing
 {
     class ExcelFactDiscoverer : FactDiscoverer
     {
-        public ExcelFactDiscoverer(IMessageSink diagnosticMessageSink)
-        {
-        }
-
         public override ValueTask<IReadOnlyCollection<IXunitTestCase>> Discover(ITestFrameworkDiscoveryOptions discoveryOptions, IXunitTestMethod testMethod, IFactAttribute factAttribute)
         {
             var details = TestIntrospectionHelper.GetTestCaseDetails(discoveryOptions, testMethod, factAttribute);
