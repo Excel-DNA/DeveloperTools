@@ -18,7 +18,7 @@ namespace ExcelDna.Testing
 
         protected override async ValueTask<TimeSpan> InvokeTest(XunitTestRunnerContext ctxt, object? testClassInstance)
         {
-            ExcelTestCase testCase = testClassInstance as ExcelTestCase;
+            ExcelTestCase testCase = ctxt.Test.TestCase as ExcelTestCase;
             var result = await (!testCase.Settings.OutOfProcess ? InvokeOnUIThreadAsync(ctxt, testCase) : InvokeAsync(ctxt, testCase));
             return result;
         }
