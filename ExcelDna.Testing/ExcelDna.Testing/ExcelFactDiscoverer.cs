@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Reflection;
 using System;
 using Xunit.Internal;
+using System.Linq;
 
 namespace ExcelDna.Testing
 {
@@ -34,18 +35,35 @@ namespace ExcelDna.Testing
 
         private static ExcelTestSettings GetSettings(IXunitTestMethod testMethod)
         {
-            {
-                ExcelFactAttribute attr = testMethod.Method.GetCustomAttribute<ExcelFactAttribute>();
-                if (attr != null)
-                    return new ExcelTestSettings(attr.OutOfProcess, attr.Workbook, attr.AddIn);
-            }
-            {
-                ExcelTestSettingsAttribute attr = testMethod.Method.GetCustomAttribute<ExcelTestSettingsAttribute>();
-                if (attr != null)
-                    return new ExcelTestSettings(attr.OutOfProcess, attr.Workbook, attr.AddIn);
-            }
+            ExcelFactAttribute factAttr = testMethod.Method.GetCustomAttribute<ExcelFactAttribute>();
+            ExcelTestSettingsAttribute settingsAttr = testMethod.Method.DeclaringType.GetCustomAttribute<ExcelTestSettingsAttribute>();
 
-            return new ExcelTestSettings(false, null, null);
+            ExcelTestSettings result = new ExcelTestSettings(false, null, null);
+
+            if (factAttr != null && IsPropertySet<ExcelFactAttribute>(testMethod.Method, "OutOfProcess"))
+                result.OutOfProcess = factAttr.OutOfProcess;
+            else if (settingsAttr != null && IsPropertySet<ExcelTestSettingsAttribute>(testMethod.Method.DeclaringType, "OutOfProcess"))
+                result.OutOfProcess = settingsAttr.OutOfProcess;
+
+            if (factAttr != null && IsPropertySet<ExcelFactAttribute>(testMethod.Method, "Workbook"))
+                result.Workbook = factAttr.Workbook;
+            else if (settingsAttr != null && IsPropertySet<ExcelTestSettingsAttribute>(testMethod.Method.DeclaringType, "Workbook"))
+                result.Workbook = settingsAttr.Workbook;
+
+            if (factAttr != null && IsPropertySet<ExcelFactAttribute>(testMethod.Method, "AddIn"))
+                result.AddIn = factAttr.AddIn;
+            else if (settingsAttr != null && IsPropertySet<ExcelTestSettingsAttribute>(testMethod.Method.DeclaringType, "AddIn"))
+                result.AddIn = settingsAttr.AddIn;
+
+            return result;
+        }
+
+        private static bool IsPropertySet<TAttr>(MemberInfo member, string propertyName) where TAttr : Attribute
+        {
+            return member.GetCustomAttributesData()
+                     .Where(d => d.AttributeType == typeof(TAttr))
+                     .SelectMany(d => d.NamedArguments)
+                     .Any(a => a.MemberName == propertyName);
         }
     }
 }
