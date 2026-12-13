@@ -1,11 +1,7 @@
 ﻿using ExcelDna.Integration;
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
-using System.Threading;
 using System.Threading.Tasks;
-using Xunit.Sdk;
 using Xunit.v3;
 
 namespace ExcelDna.Testing
@@ -19,7 +15,7 @@ namespace ExcelDna.Testing
         protected override async ValueTask<TimeSpan> InvokeTest(XunitTestRunnerContext ctxt, object? testClassInstance)
         {
             ExcelTestCase testCase = (ExcelTestCase)ctxt.Test.TestCase;
-            var result = await (testCase.Settings.OutOfProcess ? InvokeOnUIThreadAsync(ctxt, testClassInstance) : InvokeAsync(ctxt, testClassInstance));
+            var result = await (!testCase.Settings.OutOfProcess ? InvokeOnUIThreadAsync(ctxt, testClassInstance) : InvokeAsync(ctxt, testClassInstance));
             return result;
         }
 
