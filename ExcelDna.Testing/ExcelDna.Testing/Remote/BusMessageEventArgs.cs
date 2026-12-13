@@ -1,7 +1,7 @@
 ﻿using System;
 using Xunit.Sdk;
 using Xunit.v3;
-/*
+
 namespace ExcelDna.Testing.Remote
 {
     public class BusMessageEventArgs : EventArgs
@@ -12,16 +12,17 @@ namespace ExcelDna.Testing.Remote
 
         public BusMessageEventArgs(IMessageSinkMessage message)
         {
-            if (message is TestMethodMessage tmm)
-            {
-                if (tmm.TestMethod is TestMethod tm)
-                {
-                    if (tm.Method is ReflectionMethodInfo)
-                    {
-                        tm.Method = new PlainMethodInfo(tm.Method);
-                    }
-                }
-            }
+            //if (message is TestMethodMessage tmm)
+            //{
+            //    methodInfo.tr
+            //    if (tmm..TestMethod is TestMethod tm)
+            //    {
+            //        if (tm.Method is ReflectionMethodInfo)
+            //        {
+            //            tm.Method = new PlainMethodInfo(tm.Method);
+            //        }
+            //    }
+            //}
 
             SerializedMessage = Newtonsoft.Json.JsonConvert.SerializeObject(message, serializerSettings);
         }
@@ -31,12 +32,12 @@ namespace ExcelDna.Testing.Remote
             if (SerializedMessage == null)
                 return null;
 
-            if (SerializedMessage.Contains(testFailed))
-            {
-                SerializedMessage = SerializedMessage.Replace(testFailed, "ExcelDna.Testing.Remote.PlainTestFailed, ExcelDna.Testing");
-                var plain = Newtonsoft.Json.JsonConvert.DeserializeObject<PlainTestFailed>(SerializedMessage, deserializerSettings);
-                return new TestFailed(plain.Test, plain.ExecutionTime, plain.Output, plain.ExceptionTypes, plain.Messages, plain.StackTraces, plain.ExceptionParentIndices);
-            }
+            //if (SerializedMessage.Contains(testFailed))
+            //{
+            //    SerializedMessage = SerializedMessage.Replace(testFailed, "ExcelDna.Testing.Remote.PlainTestFailed, ExcelDna.Testing");
+            //    var plain = Newtonsoft.Json.JsonConvert.DeserializeObject<PlainTestFailed>(SerializedMessage, deserializerSettings);
+            //    return new TestFailed(plain.Test, plain.ExecutionTime, plain.Output, plain.ExceptionTypes, plain.Messages, plain.StackTraces, plain.ExceptionParentIndices);
+            //}
 
             return Newtonsoft.Json.JsonConvert.DeserializeObject<IMessageSinkMessage>(SerializedMessage, deserializerSettings);
         }
@@ -46,16 +47,15 @@ namespace ExcelDna.Testing.Remote
         private static Newtonsoft.Json.JsonSerializerSettings serializerSettings = new Newtonsoft.Json.JsonSerializerSettings()
         {
             TypeNameHandling = Newtonsoft.Json.TypeNameHandling.All,
-            Converters = new Newtonsoft.Json.JsonConverter[] { new ReflectionAssemblyInfoConverter(), new ReflectionTypeInfoConverter() }
+            //Converters = new Newtonsoft.Json.JsonConverter[] { new ReflectionAssemblyInfoConverter(), new ReflectionTypeInfoConverter() }
         };
 
         private static Newtonsoft.Json.JsonSerializerSettings deserializerSettings = new Newtonsoft.Json.JsonSerializerSettings()
         {
             TypeNameHandling = Newtonsoft.Json.TypeNameHandling.All,
-            Converters = new Newtonsoft.Json.JsonConverter[] { new TestCaseConverter(), new ReflectionAssemblyInfoConverter(), new ReflectionTypeInfoConverter() }
+            //Converters = new Newtonsoft.Json.JsonConverter[] { new TestCaseConverter(), new ReflectionAssemblyInfoConverter(), new ReflectionTypeInfoConverter() }
         };
 
-        private static string testFailed = "Xunit.Sdk.TestFailed, " + typeof(Xunit.Sdk.TestFailed).Assembly.GetName().Name;
+        private static string testFailed = "Xunit.v3.TestFailed, " + typeof(Xunit.v3.TestFailed).Assembly.GetName().Name;
     }
 }
-*/

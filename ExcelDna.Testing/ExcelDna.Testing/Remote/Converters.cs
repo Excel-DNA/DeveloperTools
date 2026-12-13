@@ -43,53 +43,53 @@ namespace ExcelDna.Testing.Remote
 
         public override bool CanConvert(Type objectType)
         {
-            return objectType == typeof(ITestCase) || objectType == typeof(Xunit.Sdk.IXunitTestCase);
+            return objectType == typeof(ITestCase) || objectType == typeof(Xunit.v3.IXunitTestCase);
         }
     }
 
-    public class ReflectionAssemblyInfoConverter : JsonConverter
-    {
-        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
-        {
-            Xunit.Sdk.ReflectionAssemblyInfo info = (Xunit.Sdk.ReflectionAssemblyInfo)value;
+    //public class ReflectionAssemblyInfoConverter : JsonConverter
+    //{
+    //    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    //    {
+    //        Xunit.Sdk.ReflectionAssemblyInfo info = (Xunit.Sdk.ReflectionAssemblyInfo)value;
 
-            writer.WriteValue(info.AssemblyPath);
-        }
+    //        writer.WriteValue(info.AssemblyPath);
+    //    }
 
-        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
-        {
-            if (reader.Value == null)
-                return null;
+    //    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    //    {
+    //        if (reader.Value == null)
+    //            return null;
 
-            return new Xunit.Sdk.ReflectionAssemblyInfo((string)reader.Value);
-        }
+    //        return new Xunit.Sdk.ReflectionAssemblyInfo((string)reader.Value);
+    //    }
 
-        public override bool CanConvert(Type objectType)
-        {
-            return objectType == typeof(IAssemblyInfo) || objectType == typeof(Xunit.Sdk.ReflectionAssemblyInfo);
-        }
-    }
+    //    public override bool CanConvert(Type objectType)
+    //    {
+    //        return objectType == typeof(IAssemblyInfo) || objectType == typeof(Xunit.Sdk.ReflectionAssemblyInfo);
+    //    }
+    //}
 
-    public class ReflectionTypeInfoConverter : JsonConverter
-    {
-        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
-        {
-            Xunit.Sdk.ReflectionTypeInfo info = (Xunit.Sdk.ReflectionTypeInfo)value;
+    //public class ReflectionTypeInfoConverter : JsonConverter
+    //{
+    //    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    //    {
+    //        Xunit.Sdk.ReflectionTypeInfo info = (Xunit.Sdk.ReflectionTypeInfo)value;
 
-            writer.WriteValue(info.Type.FullName);
-        }
+    //        writer.WriteValue(info.Type.FullName);
+    //    }
 
-        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
-        {
-            if (reader.Value == null)
-                return null;
+    //    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    //    {
+    //        if (reader.Value == null)
+    //            return null;
 
-            return new Xunit.Sdk.ReflectionTypeInfo(Type.GetType((string)reader.Value));
-        }
+    //        return new Xunit.Sdk.ReflectionTypeInfo(Type.GetType((string)reader.Value));
+    //    }
 
-        public override bool CanConvert(Type objectType)
-        {
-            return objectType == typeof(Xunit.Sdk.ReflectionTypeInfo) || objectType == typeof(ITypeInfo);
-        }
-    }
+    //    public override bool CanConvert(Type objectType)
+    //    {
+    //        return objectType == typeof(Xunit.Sdk.ReflectionTypeInfo) || objectType == typeof(ITypeInfo);
+    //    }
+    //}
 }
