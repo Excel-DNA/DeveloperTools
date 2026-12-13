@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json;
 using Xunit.Sdk;
-/*
+
 namespace ExcelDna.Testing.Remote
 {
     internal class TestFrameworkOptions : ITestFrameworkExecutionOptions
@@ -25,6 +26,7 @@ namespace ExcelDna.Testing.Remote
         {
             properties[name] = value;
         }
+
+        public string ToJson() => JsonSerializer.Serialize(properties);
     }
 }
-*/
