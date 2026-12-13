@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO.Pipes;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -56,20 +58,20 @@ namespace ExcelDna.Testing
         private async Task<RunSummary> RemoteRunTestCasesAsync(IEnumerable<ExcelTestCase> testCases, ExcelTestAssemblyRunnerContext ctxt, Exception? exception)
         {
             RunSummary result = new RunSummary();
-            /*
+
             try
             {
                 ExcelStartupEvent.Create();
-                Process excelProcess = excelRunner.Start(testAssembly.Assembly.AssemblyPath, GetAddins(testCases));
+                Process excelProcess = excelRunner.Start(ctxt.TestAssembly.AssemblyPath, GetAddins(testCases));
                 if (!ExcelStartupEvent.Wait(30000))
                     throw new System.ApplicationException("Excel startup failed.");
 
                 if (Debugger.IsAttached)
                     VS.VisualStudioInstance.AttachDebugger(excelProcess);
 
-                var bus = new DynMessageBus(messageBus, message =>
+                var bus = new DynMessageBus(ctxt.MessageBus, message =>
                 {
-                    if (cancellationTokenSource.Token.IsCancellationRequested)
+                    if (ctxt.CancellationTokenSource.Token.IsCancellationRequested)
                         return false;
 
                     switch (message)
@@ -83,7 +85,7 @@ namespace ExcelDna.Testing
                             break;
                     }
 
-                    return messageBus.QueueMessage(message);
+                    return ctxt.MessageBus.QueueMessage(message);
                 });
 
                 using (var stream = new NamedPipeClientStream(".", "ExcelDna.Testing", PipeDirection.InOut, PipeOptions.Asynchronous))
@@ -101,7 +103,7 @@ namespace ExcelDna.Testing
                     EventWaitHandle finalMessageEvent = new EventWaitHandle(false, EventResetMode.ManualReset);
                     remoteObject.FinalMessage += (_, args) => finalMessageEvent.Set();
 
-                    result = await remoteObject.RunTestsAsync(testAssembly.Assembly.AssemblyPath, testAssembly.ConfigFileName, testCases.Select(i => i.SerializeToString()).ToArray());
+                    result = await remoteObject.RunTestsAsync(ctxt.TestAssembly.AssemblyPath, ctxt.TestAssembly.ConfigFilePath, testCases.Select(i => i.SerializeToString()).ToArray());
                     await remoteObject.SendFinalMessageAsync();
                     finalMessageEvent.WaitOne(30000);
                     await remoteObject.CloseHostAsync();
@@ -111,7 +113,7 @@ namespace ExcelDna.Testing
             {
                 System.Windows.Forms.MessageBox.Show(e.ToString());
             }
-            */
+
             return result;
         }
 
