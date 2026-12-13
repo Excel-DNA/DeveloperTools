@@ -18,13 +18,13 @@ namespace ExcelDna.Testing
 
         protected override async ValueTask<TimeSpan> InvokeTest(XunitTestRunnerContext ctxt, object? testClassInstance)
         {
-            ExcelTestCase testCase = ctxt.Test.TestCase as ExcelTestCase;
-            var result = await (!testCase.Settings.OutOfProcess ? InvokeOnUIThreadAsync(ctxt, testCase) : InvokeAsync(ctxt, testCase));
+            ExcelTestCase testCase = (ExcelTestCase)ctxt.Test.TestCase;
+            var result = await (testCase.Settings.OutOfProcess ? InvokeOnUIThreadAsync(ctxt, testClassInstance) : InvokeAsync(ctxt, testClassInstance));
             return result;
         }
 
 #pragma warning disable VSTHRD101
-        private ValueTask<TimeSpan> InvokeOnUIThreadAsync(XunitTestRunnerContext ctxt, ExcelTestCase testCase)
+        private ValueTask<TimeSpan> InvokeOnUIThreadAsync(XunitTestRunnerContext ctxt, object? testClassInstance)
         {
             var tcs = new TaskCompletionSource<TimeSpan>();
 
@@ -32,7 +32,7 @@ namespace ExcelDna.Testing
             {
                 try
                 {
-                    var result = await InvokeAsync(ctxt, testCase);
+                    var result = await InvokeAsync(ctxt, testClassInstance);
                     tcs.SetResult(result);
                 }
                 catch (Exception e)
@@ -46,8 +46,9 @@ namespace ExcelDna.Testing
         }
 #pragma warning restore VSTHRD101
 
-        private ValueTask<TimeSpan> InvokeAsync(XunitTestRunnerContext ctxt, ExcelTestCase testCase)
+        private ValueTask<TimeSpan> InvokeAsync(XunitTestRunnerContext ctxt, object? testClassInstance)
         {
+            ExcelTestCase testCase = (ExcelTestCase)ctxt.Test.TestCase;
             if (testCase.Settings.Workbook != null)
             {
                 if (testCase.Settings.Workbook.Length == 0)
@@ -63,7 +64,7 @@ namespace ExcelDna.Testing
 
             try
             {
-                return base.InvokeTest(ctxt, testCase);
+                return base.InvokeTest(ctxt, testClassInstance);
             }
             finally
             {
