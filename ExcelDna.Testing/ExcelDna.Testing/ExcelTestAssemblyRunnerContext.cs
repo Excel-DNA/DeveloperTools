@@ -16,7 +16,10 @@ namespace ExcelDna.Testing
 
         protected override IMessageBus CreateMessageBus()
         {
-            return messageBus;
+            if (messageBus != null)
+                return messageBus;
+            else
+                return base.CreateMessageBus();
         }
 
         public void UpdateTestCases(IReadOnlyCollection<IXunitTestCase> newtTestCases)

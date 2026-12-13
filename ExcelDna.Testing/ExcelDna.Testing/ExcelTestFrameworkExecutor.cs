@@ -19,7 +19,7 @@ namespace ExcelDna.Testing
         IMessageSink executionMessageSink,
         ITestFrameworkExecutionOptions executionOptions,
         CancellationToken cancellationToken) =>
-            await assemblyRunner.Run(TestAssembly, testCases, executionMessageSink, executionOptions, cancellationToken);
+            await assemblyRunner.Run(TestAssembly, testCases, executionMessageSink, executionOptions, cancellationToken, null);
 #pragma warning restore VSTHRD100
 
         private ExcelTestAssemblyRunner assemblyRunner = new();

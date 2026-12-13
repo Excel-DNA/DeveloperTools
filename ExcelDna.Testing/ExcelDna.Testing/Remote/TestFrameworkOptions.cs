@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Text.Json;
+﻿using Newtonsoft.Json;
+using System.Collections.Generic;
 using Xunit.Sdk;
 
 namespace ExcelDna.Testing.Remote
@@ -27,6 +27,6 @@ namespace ExcelDna.Testing.Remote
             properties[name] = value;
         }
 
-        public string ToJson() => JsonSerializer.Serialize(properties);
+        public string ToJson() => JsonConvert.SerializeObject(properties);
     }
 }
