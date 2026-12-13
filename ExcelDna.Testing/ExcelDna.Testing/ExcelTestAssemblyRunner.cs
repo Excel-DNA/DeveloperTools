@@ -15,17 +15,10 @@ namespace ExcelDna.Testing
     {
         private readonly ExcelRunner excelRunner = new ExcelRunner();
 
-        public async ValueTask<RunSummary> Run(IXunitTestAssembly testAssembly, IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions, CancellationToken cancellationToken)
+        public async ValueTask<RunSummary> Run(IXunitTestAssembly testAssembly, IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions, CancellationToken cancellationToken, IMessageBus messageBus)
         {
-            await using var ctxt = new ExcelTestAssemblyRunnerContext(
-                testAssembly,
-                testCases,
-                executionMessageSink,
-                executionOptions,
-                cancellationToken
-            );
+            await using var ctxt = new ExcelTestAssemblyRunnerContext(testAssembly, testCases, executionMessageSink, executionOptions, cancellationToken, messageBus);
             await ctxt.InitializeAsync();
-
             return await Run(ctxt);
         }
 

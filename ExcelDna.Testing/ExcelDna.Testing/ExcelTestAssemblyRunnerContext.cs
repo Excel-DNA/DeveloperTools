@@ -7,8 +7,16 @@ namespace ExcelDna.Testing
 {
     internal class ExcelTestAssemblyRunnerContext : XunitTestAssemblyRunnerBaseContext<IXunitTestAssembly, IXunitTestCollection, IXunitTestCase>
     {
-        public ExcelTestAssemblyRunnerContext(IXunitTestAssembly testAssembly, IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions, CancellationToken cancellationToken) : base(testAssembly, testCases, executionMessageSink, executionOptions, cancellationToken)
+        private readonly IMessageBus messageBus;
+
+        public ExcelTestAssemblyRunnerContext(IXunitTestAssembly testAssembly, IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions, CancellationToken cancellationToken, IMessageBus messageBus) : base(testAssembly, testCases, executionMessageSink, executionOptions, cancellationToken)
         {
+            this.messageBus = messageBus;
+        }
+
+        protected override IMessageBus CreateMessageBus()
+        {
+            return messageBus;
         }
 
         public void UpdateTestCases(IReadOnlyCollection<IXunitTestCase> newtTestCases)

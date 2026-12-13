@@ -5,7 +5,8 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Xunit.Sdk;
 using System.Runtime.InteropServices;
-/*
+using Xunit.v3;
+
 namespace ExcelDna.Testing.Remote
 {
     public interface IRemoteExcel
@@ -25,10 +26,11 @@ namespace ExcelDna.Testing.Remote
 
         public async Task<SerializableRunSummary> RunTestsAsync(string testAssemblyPath, string testAssemblyConfigurationFile, string[] testCases)
         {
-            var testAssembly = new TestAssembly(new ReflectionAssemblyInfo(Assembly.LoadFrom(testAssemblyPath)), testAssemblyConfigurationFile);
+            var assembly = Assembly.LoadFrom(testAssemblyPath);
+            var testAssembly = new XunitTestAssembly(assembly, testAssemblyConfigurationFile, assembly.GetName().Version);
             MessageBusProxy messageBusProxy = new MessageBusProxy(SendBusMessage);
-            RemoteTestAssemblyRunner runner = new RemoteTestAssemblyRunner(testAssembly, testCases.Select(i => ExcelTestCase.DeserializeFromString(i)), null, null, new TestFrameworkOptions(), messageBusProxy);
-            return await runner.RunAsync();
+            RemoteTestAssemblyRunner runner = new RemoteTestAssemblyRunner();
+            return await runner.RunAsync(testAssembly, testCases.Select(i => ExcelTestCase.DeserializeFromString(i)).ToArray(), null, new TestFrameworkOptions(), new(), messageBusProxy);
         }
 
 #pragma warning disable CS1998
@@ -58,4 +60,3 @@ namespace ExcelDna.Testing.Remote
         static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
     }
 }
-*/
