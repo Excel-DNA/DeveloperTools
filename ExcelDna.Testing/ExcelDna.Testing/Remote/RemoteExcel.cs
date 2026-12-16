@@ -26,6 +26,8 @@ namespace ExcelDna.Testing.Remote
 
         public async Task<SerializableRunSummary> RunTestsAsync(string testAssemblyPath, string testAssemblyConfigurationFile, string[] testCases)
         {
+            Xunit.TestContext.SetForInitialization(diagnosticMessageSink: null, diagnosticMessages: false, internalDiagnosticMessages: false);
+
             var assembly = Assembly.LoadFrom(testAssemblyPath);
             var testAssembly = new XunitTestAssembly(assembly, testAssemblyConfigurationFile, assembly.GetName().Version);
             MessageBusProxy messageBusProxy = new MessageBusProxy(SendBusMessage);
