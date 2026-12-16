@@ -30,7 +30,7 @@ namespace ExcelDna.Testing.Remote
             var testAssembly = new XunitTestAssembly(assembly, testAssemblyConfigurationFile, assembly.GetName().Version);
             MessageBusProxy messageBusProxy = new MessageBusProxy(SendBusMessage);
             RemoteTestAssemblyRunner runner = new RemoteTestAssemblyRunner();
-            return await runner.RunAsync(testAssembly, testCases.Select(i => ExcelTestCase.DeserializeFromString(i)).ToArray(), null, new TestFrameworkOptions(), new(), messageBusProxy);
+            return await runner.RunAsync(testAssembly, testCases.Select(i => ExcelTestCase.DeserializeFromString(i)).ToArray(), new MessageSink(), new TestFrameworkOptions(), new(), messageBusProxy);
         }
 
 #pragma warning disable CS1998
