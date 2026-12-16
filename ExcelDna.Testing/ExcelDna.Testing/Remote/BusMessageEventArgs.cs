@@ -24,7 +24,7 @@ namespace ExcelDna.Testing.Remote
             //    }
             //}
 
-            SerializedMessage = Newtonsoft.Json.JsonConvert.SerializeObject(message, serializerSettings);
+            SerializedMessage = message.ToJson();
         }
 
         public IMessageSinkMessage GetMessage()
@@ -39,7 +39,7 @@ namespace ExcelDna.Testing.Remote
             //    return new TestFailed(plain.Test, plain.ExecutionTime, plain.Output, plain.ExceptionTypes, plain.Messages, plain.StackTraces, plain.ExceptionParentIndices);
             //}
 
-            return Newtonsoft.Json.JsonConvert.DeserializeObject<IMessageSinkMessage>(SerializedMessage, deserializerSettings);
+            return Xunit.Runner.Common.MessageSinkMessageDeserializer.Deserialize(SerializedMessage, diagnosticMessageSink: null); ;
         }
 
         public string SerializedMessage { get; set; }
