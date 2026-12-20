@@ -28,7 +28,12 @@ namespace ExcelDna.Testing.Remote
         {
             Xunit.TestContext.SetForInitialization(diagnosticMessageSink: null, diagnosticMessages: false, internalDiagnosticMessages: false);
 
-            var assembly = Assembly.LoadFrom(testAssemblyPath);
+            Assembly assembly =
+#if NETCOREAPP
+            System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(typeof(RemoteExcel).Assembly).LoadFromAssemblyPath(testAssemblyPath);
+#else
+            assembly = Assembly.LoadFrom(testAssemblyPath);
+#endif
             var testAssembly = new XunitTestAssembly(assembly, testAssemblyConfigurationFile, assembly.GetName().Version);
             MessageBusProxy messageBusProxy = new MessageBusProxy(SendBusMessage);
             RemoteTestAssemblyRunner runner = new RemoteTestAssemblyRunner();
